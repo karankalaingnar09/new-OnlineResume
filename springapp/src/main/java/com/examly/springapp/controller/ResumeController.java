@@ -12,6 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/resumes")
+@CrossOrigin(origins = "http://localhost:8081")
 public class ResumeController {
 
   @Autowired
@@ -35,6 +36,17 @@ public class ResumeController {
       return ResponseEntity.notFound().build();
     }
     return ResponseEntity.ok(resume);
+  }
+
+  @PutMapping("/{id}")
+  public ResponseEntity<Resume> updateResume(@PathVariable Long id, @RequestBody Resume resume) {
+    Resume existing = resumeService.getResume(id);
+    if (existing == null) {
+      return ResponseEntity.notFound().build();
+    }
+    resume.setId(id);
+    Resume updated = resumeService.saveResume(resume);
+    return ResponseEntity.ok(updated);
   }
 
   @DeleteMapping("/{id}")

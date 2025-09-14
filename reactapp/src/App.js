@@ -1,59 +1,29 @@
 import React, { useState } from "react";
-import ResumeForm from "./components/ResumeForm";
-import ResumePreview from "./components/ResumePreview";
-import { saveResume, downloadResumePDF } from "./api";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
+import Login from "./Login";
+import Signup from "./Signup";
+import ResumeBuilder from "./ResumeBuilder";
+import Home from "./components/Home";
+import Navbar from "./components/Navbar";
+import "./App.css";
 
 function App() {
-const [resumeData, setResumeData] = useState({
-fullName: "",
-email: "",
-phone: "",
-summary: "",
-skills: [],
-education: [],
-experience: []
-});
-const [resumeId, setResumeId] = useState(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-const handleChange = (field, value) => {
-setResumeData((prev) => ({ ...prev, [field]: value }));
-};
-
-const handleSave = async () => {
-try {
-const response = await saveResume(resumeData);
-setResumeId(response.data.id);
-alert("Resume saved successfully!");
-} catch (err) {
-alert("Failed to save resume.");
-}
-};
-
-const handleDownload = () => {
-if (!resumeId) {
-alert("Please save the resume before downloading.");
-return;
-}
-downloadResumePDF(resumeId);
-};
-
-return (
-<div>
-<h1>Online Resume Builder</h1>
-
-<div style={{ display: "flex", gap: "20px" }}>
-<ResumeForm resumeData={resumeData} onChange={handleChange} />
-<ResumePreview resumeData={resumeData} />
-</div>
-
-<div style={{ marginTop: "20px" }}>
-<button onClick={handleSave}>Save Resume</button>
-<button onClick={handleDownload} style={{ marginLeft: "10px" }}>
-Download PDF
-</button>
-</div>
-</div>
-);
+  return (
+    <div className="app">
+      <Navbar isAuthenticated={isAuthenticated} setIsAuthenticated={setIsAuthenticated} />
+      
+      <main className="main-content">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/login" element={<Login setIsAuthenticated={setIsAuthenticated} />} />
+          <Route path="/builder" element={isAuthenticated ? <ResumeBuilder /> : <Navigate to="/login" />} />
+        </Routes>
+      </main>
+    </div>
+  );
 }
 
 export default App;

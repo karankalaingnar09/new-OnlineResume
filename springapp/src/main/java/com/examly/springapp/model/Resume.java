@@ -1,47 +1,37 @@
 package com.examly.springapp.model;
 
-import javax.persistence.ElementCollection;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.validation.constraints.Email;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@Table(name = "resumes")
 public class Resume {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
-
-  @NotBlank(message = "Full Name is required")
-  @Size(min = 3, message = "Full Name must be at least 3 characters")
+  
+  @Column(name = "full_name")
   private String fullName;
-
-  @NotBlank(message = "Email is required")
-  @Email(message = "Invalid email format")
+  
   private String email;
-
-  @NotBlank(message = "Phone is required")
-  @Pattern(regexp = "^\\d{10,15}$", message = "Phone must be 10–15 digits")
   private String phone;
-
-  @NotBlank(message = "Summary is required")
-  @Size(min = 10, message = "Summary must be at least 10 characters")
   private String summary;
-
-  @ElementCollection
+  
+  @ElementCollection(fetch = FetchType.EAGER)
+  @CollectionTable(name = "resume_skills", joinColumns = @JoinColumn(name = "resume_id"))
+  @Column(name = "skill")
   private List<String> skills = new ArrayList<>();
-
-  @ElementCollection
+  
+  @ElementCollection(fetch = FetchType.EAGER)
+  @CollectionTable(name = "resume_education", joinColumns = @JoinColumn(name = "resume_id"))
+  @Column(name = "education")
   private List<String> education = new ArrayList<>();
-
-  @ElementCollection
+  
+  @ElementCollection(fetch = FetchType.EAGER)
+  @CollectionTable(name = "resume_experience", joinColumns = @JoinColumn(name = "resume_id"))
+  @Column(name = "experience")
   private List<String> experience = new ArrayList<>();
 
   // Getters & Setters
@@ -69,4 +59,3 @@ public class Resume {
   public List<String> getExperience() { return experience; }
   public void setExperience(List<String> experience) { this.experience = experience; }
 }
-
